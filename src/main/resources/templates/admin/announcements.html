@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Announcements')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('news')}"></header>
+<main class="page">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1>Announcements</h1>
+  <div class="card tint">
+    <form method="post" th:action="@{/admin/announcements}">
+      <label for="cid">Audience</label>
+      <select id="cid" name="courseId"><option value="">Everyone</option><option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option></select>
+      <label for="t">Title</label><input id="t" type="text" name="title" maxlength="200" required>
+      <label for="b">Message</label><textarea id="b" name="body" maxlength="3000"></textarea>
+      <p><button class="btn" type="submit">Post announcement</button></p>
+    </form>
+  </div>
+  <div class="card">
+    <div class="row" th:each="a : ${announcements}">
+      <div><b th:text="${a.title}"></b> <span class="badge blue" th:text="${a.course == null} ? 'Everyone' : ${a.course.code}"></span>
+        <div th:text="${a.body}"></div><div class="meta" th:text="${#temporals.format(a.createdAt,'dd MMM yyyy, HH:mm')}"></div></div>
+      <form class="inline" method="post" th:action="@{/admin/announcements/{id}/delete(id=${a.id})}"><button class="btn danger sm" type="submit">Delete</button></form>
+    </div>
+    <p class="empty" th:if="${announcements.isEmpty()}">Nothing posted yet.</p>
+  </div>
+</main>
+</body>
+</html>

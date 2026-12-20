@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Course')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('courses')}"></header>
+<main class="page" style="max-width:680px">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1 th:text="${course.id == null} ? 'Add course' : 'Edit course'"></h1>
+  <form method="post" th:action="@{/admin/courses/save}">
+    <input type="hidden" name="id" th:value="${course.id}">
+    <label for="code">Course code</label>
+    <input id="code" type="text" name="code" th:value="${course.code}" maxlength="30" required>
+    <label for="title">Title</label>
+    <input id="title" type="text" name="title" th:value="${course.title}" maxlength="200" required>
+    <label for="dep">Department</label>
+    <input id="dep" type="text" name="department" th:value="${course.department}" maxlength="100">
+    <label for="desc">Description</label>
+    <textarea id="desc" name="description" maxlength="2000" th:text="${course.description}"></textarea>
+    <label for="color">Banner color</label>
+    <select id="color" name="color">
+      <option th:each="o : ${ {'#0f6cbf:Blue','#c8461f:Orange','#119b7a:Green','#7c3a8e:Purple','#b7791f:Gold','#2f5d8a:Navy','#6b7280:Gray'} }"
+              th:with="v=${#strings.substringBefore(o,':')}" th:value="${v}" th:text="${#strings.substringAfter(o,':')}" th:selected="${v == course.color}"></option>
+    </select>
+    <label for="cr">Credits (used for GPA)</label>
+    <input id="cr" type="number" name="credits" th:value="${course.credits}" min="1" max="10" required>
+    <label>Final grade weights, in percent (must add up to 100)</label>
+    <div class="inline-form">
+      <div><label for="wa">Attendance</label><input id="wa" type="number" name="weightAttendance" th:value="${course.weightAttendance}" min="0" max="100" required></div>
+      <div><label for="wh">Homework</label><input id="wh" type="number" name="weightAssignments" th:value="${course.weightAssignments}" min="0" max="100" required></div>
+      <div><label for="wm">Midterm</label><input id="wm" type="number" name="weightMidterm" th:value="${course.weightMidterm}" min="0" max="100" required></div>
+      <div><label for="wf">Final exam</label><input id="wf" type="number" name="weightFinal" th:value="${course.weightFinal}" min="0" max="100" required></div>
+    </div>
+    <p style="margin-top:20px"><button class="btn" type="submit">Save course</button>
+      <a class="btn ghost" th:href="@{/admin/courses}">Cancel</a></p>
+  </form>
+</main>
+</body>
+</html>

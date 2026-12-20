@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Log in')}"></head>
+<body>
+<div class="login-wrap">
+  <form class="login" method="post" th:action="@{/login}">
+    <div class="logo">AT</div>
+    <h1>Ala-Too LMS</h1>
+    <p class="muted" style="text-align:center;margin:0 0 10px">Log in to your courses</p>
+    <div th:replace="~{fragments :: flash}"></div>
+    <label for="u">Username</label>
+    <input id="u" type="text" name="username" autofocus required>
+    <label for="p">Password</label>
+    <input id="p" type="password" name="password" required>
+    <p><button class="btn" style="width:100%;margin-top:18px" type="submit">Log in</button></p>
+    <p class="hint">Demo accounts<br>Admin: <b>admin</b> / <b>admin123</b><br>Student: student ID as both username and password, e.g. <b>250142004</b></p>
+  </form>
+</div>
+</body>
+</html>

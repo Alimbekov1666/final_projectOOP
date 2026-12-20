@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Grading')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('courses')}"></header>
+<main class="page">
+  <div th:replace="~{fragments :: flash}"></div>
+  <p><a th:href="@{/admin/courses/{id}(id=${assignment.course.id})}" th:text="${assignment.course.title}"></a></p>
+  <h1 th:text="${assignment.title}"></h1>
+  <p class="muted">Due <span th:text="${#temporals.format(assignment.dueDate,'dd MMM yyyy, HH:mm')}"></span>, maximum grade <b th:text="${assignment.maxGrade}"></b></p>
+  <p th:text="${assignment.description}"></p>
+  <table>
+    <tr><th>Student</th><th>Submission</th><th>Grade</th></tr>
+    <tr th:each="r : ${rows}">
+      <td><b th:text="${r.student.fullName}"></b><div class="meta" th:text="${r.student.studyGroup.name} + ', ' + ${r.student.username}"></div></td>
+      <td>
+        <span class="muted" th:if="${r.submission == null or r.submission.content == null}">Nothing submitted</span>
+        <div th:if="${r.submission != null and r.submission.content != null}">
+          <pre class="answer" th:text="${r.submission.content}"></pre>
+          <span class="meta" th:text="'Sent ' + ${#temporals.format(r.submission.submittedAt,'dd MMM, HH:mm')}"></span>
+          <span class="badge bad" th:if="${r.submission.submittedAt.isAfter(assignment.dueDate)}">Late</span>
+        </div>
+      </td>
+      <td style="min-width:240px">
+        <form class="inline-form" method="post" th:action="@{/admin/assignments/{id}/grade(id=${assignment.id})}">
+          <input type="hidden" name="studentId" th:value="${r.student.id}">
+          <div style="min-width:70px;flex:0 0 80px"><input type="number" name="grade" min="0" th:max="${assignment.maxGrade}" th:value="${r.submission != null} ? ${r.submission.grade}" required aria-label="Grade"></div>
+          <div><input type="text" name="feedback" placeholder="Feedback" maxlength="1000" th:value="${r.submission != null} ? ${r.submission.feedback}" aria-label="Feedback"></div>
+          <button class="btn sm" type="submit">Save</button>
+        </form>
+        <form class="inline" method="post" th:action="@{/admin/assignments/{id}/clear-grade(id=${assignment.id})}" th:if="${r.submission != null and r.submission.grade != null}">
+          <input type="hidden" name="studentId" th:value="${r.student.id}"><button class="btn ghost sm" style="margin-top:6px" type="submit">Remove grade</button></form>
+      </td>
+    </tr>
+  </table>
+  <p class="empty" th:if="${rows.isEmpty()}">No accepted students in this course yet.</p>
+</main>
+</body>
+</html>

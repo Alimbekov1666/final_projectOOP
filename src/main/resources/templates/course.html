@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head(${course.code})}"></head>
+<body>
+<header th:replace="~{fragments :: nav('courses')}"></header>
+<main class="page">
+  <div th:replace="~{fragments :: flash}"></div>
+  <div class="course-head" th:style="'background-color:' + ${course.color}">
+    <h1 th:text="${course.title}"></h1>
+    <p th:text="${course.department}"></p>
+  </div>
+  <p th:text="${course.description}"></p>
+
+  <div class="stats">
+    <div class="stat"><b><span th:replace="~{fragments :: pct(${att.percent})}"></span></b><span>attendance (<span th:text="${att.present}"></span> present, <span th:text="${att.late}"></span> late, <span th:text="${att.absent}"></span> absent)</span></div>
+    <div class="stat"><b><span th:replace="~{fragments :: pct(${result.total})}"></span></b><span th:text="${result.complete} ? 'final grade' : 'grade so far'"></span></div>
+    <div class="stat"><b th:text="${result.letter != null} ? ${result.letter} : '-'"></b><span th:text="${result.course.credits} + ' credits'"></span></div>
+  </div>
+
+  <h2>Announcements</h2>
+  <div class="card">
+    <div class="row" th:each="a : ${announcements}"><div><b th:text="${a.title}"></b><div th:text="${a.body}"></div>
+      <div class="meta" th:text="${#temporals.format(a.createdAt,'dd MMM yyyy')}"></div></div></div>
+    <p class="empty" th:if="${announcements.isEmpty()}">No announcements in this course.</p>
+  </div>
+
+  <h2>Assignments</h2>
+  <div class="card" th:each="v : ${views}">
+    <h3><span th:text="${v.assignment.title}"></span> <span class="badge blue" th:if="${v.assignment.kind != 'HOMEWORK'}" th:text="${v.assignment.kind == 'MIDTERM'} ? 'Midterm exam' : 'Final exam'"></span></h3>
+    <div class="meta">Due <span th:text="${#temporals.format(v.assignment.dueDate,'dd MMM yyyy, HH:mm')}"></span>,
+      max grade <span th:text="${v.assignment.maxGrade}"></span>
+      <span class="badge bad" th:if="${v.submission == null and v.assignment.dueDate.isBefore(now)}">Overdue</span>
+      <span class="badge ok" th:if="${v.submission != null and v.submission.grade != null}">Graded</span>
+      <span class="badge blue" th:if="${v.submission != null and v.submission.grade == null}">Submitted</span></div>
+    <p th:text="${v.assignment.description}"></p>
+    <div th:if="${v.submission != null and v.submission.grade != null}">
+      <b>Grade: <span th:text="${v.submission.grade} + ' / ' + ${v.assignment.maxGrade}"></span></b>
+      <div th:if="${v.submission.feedback != null and !v.submission.feedback.isBlank()}" class="muted">Feedback: <span th:text="${v.submission.feedback}"></span></div>
+    </div>
+    <div th:if="${v.submission != null and v.submission.content != null}">
+      <div class="meta">Your submission</div><pre class="answer" th:text="${v.submission.content}"></pre>
+    </div>
+    <form method="post" th:action="@{/assignments/{id}/submit(id=${v.assignment.id})}" th:if="${v.assignment.kind == 'HOMEWORK' and (v.submission == null or v.submission.grade == null)}">
+      <label th:for="'c' + ${v.assignment.id}" th:text="${v.submission == null} ? 'Your answer or link' : 'Replace your submission'"></label>
+      <textarea th:id="'c' + ${v.assignment.id}" name="content" required></textarea>
+      <p><button class="btn" type="submit">Save submission</button></p>
+    </form>
+  </div>
+  <p class="empty" th:if="${views.isEmpty()}">No assignments yet.</p>
+</main>
+</body>
+</html>

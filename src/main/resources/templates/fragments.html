@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' | Ala-Too LMS'">Ala-Too LMS</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar" th:fragment="nav(active)">
+  <a class="brand" th:href="@{/}"><span class="logo">AT</span><span>Ala-Too LMS</span></a>
+  <nav th:if="${me != null and me.role == 'ADMIN'}">
+    <a th:href="@{/admin}" th:classappend="${active == 'home'} ? 'active'">Dashboard</a>
+    <a th:href="@{/admin/groups}" th:classappend="${active == 'groups'} ? 'active'">Groups</a>
+    <a th:href="@{/admin/courses}" th:classappend="${active == 'courses'} ? 'active'">Courses</a>
+    <a th:href="@{/admin/announcements}" th:classappend="${active == 'news'} ? 'active'">Announcements</a>
+  </nav>
+  <nav th:if="${me != null and me.role == 'STUDENT'}">
+    <a th:href="@{/dashboard}" th:classappend="${active == 'home'} ? 'active'">Dashboard</a>
+    <a th:href="@{/my-courses}" th:classappend="${active == 'courses'} ? 'active'">My courses</a>
+    <a th:href="@{/catalog}" th:classappend="${active == 'catalog'} ? 'active'">All courses</a>
+    <a th:href="@{/grades}" th:classappend="${active == 'grades'} ? 'active'">Grades</a>
+  </nav>
+  <span class="spacer"></span>
+  <span class="who" th:if="${me != null}"><span th:text="${me.fullName}"></span><span class="role-tag" th:if="${me.role == 'ADMIN'}">Admin</span></span>
+  <a class="btn ghost sm" th:href="@{/logout}">Log out</a>
+</header>
+<div th:fragment="flash">
+  <div class="flash error" role="alert" th:if="${error}" th:text="${error}"></div>
+  <div class="flash success" role="status" th:if="${success}" th:text="${success}"></div>
+</div>
+<a th:fragment="card(c, href)" class="ccard" th:href="${href}">
+  <div class="ccard-banner" th:style="'background-color:' + ${c.color}" th:text="${c.code}"></div>
+  <div class="ccard-body"><strong th:text="${c.title}"></strong><small th:text="${c.department}"></small></div>
+</a>
+<span th:fragment="pct(v)" th:text="${v != null} ? ${#numbers.formatDecimal(v,1,1)} + '%' : '-'"></span>
+<span th:fragment="gpa(v)" th:text="${v != null} ? ${#numbers.formatDecimal(v,1,2)} : '-'"></span>
+</body>
+</html>

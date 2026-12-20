@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Admin')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('home')}"></header>
+<main class="page">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1>Admin dashboard</h1>
+  <div class="stats">
+    <div class="stat"><b th:text="${studentCount}"></b><span>students</span></div>
+    <div class="stat"><b th:text="${groupCount}"></b><span>groups</span></div>
+    <div class="stat"><b th:text="${courseCount}"></b><span>courses</span></div>
+    <div class="stat"><b th:text="${pending.size()}"></b><span>requests to review</span></div>
+  </div>
+  <h2>Enrollment requests</h2>
+  <div class="card">
+    <div class="row" th:each="e : ${pending}">
+      <div><b th:text="${e.student.fullName}"></b> <span class="muted" th:text="${e.student.username}"></span>
+        <div class="meta">wants to join <a th:href="@{/admin/courses/{id}(id=${e.course.id})}" th:text="${e.course.title}"></a></div></div>
+      <div>
+        <form class="inline" method="post" th:action="@{/admin/enrollments/{id}/accept(id=${e.id})}"><input type="hidden" name="back" value="/admin"><button class="btn sm" type="submit">Accept</button></form>
+        <form class="inline" method="post" th:action="@{/admin/enrollments/{id}/reject(id=${e.id})}"><input type="hidden" name="back" value="/admin"><button class="btn danger sm" type="submit">Reject</button></form>
+      </div>
+    </div>
+    <p class="empty" th:if="${pending.isEmpty()}">No requests are waiting.</p>
+  </div>
+</main>
+</body>
+</html>

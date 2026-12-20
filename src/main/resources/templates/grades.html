@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Grades')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('grades')}"></header>
+<main class="page" style="max-width:1120px">
+  <h1>Grades</h1>
+  <div class="stats">
+    <div class="stat"><b><span th:replace="~{fragments :: gpa(${gpa})}"></span></b><span>GPA (4.0 scale)</span></div>
+    <div class="stat"><b th:text="${results.size()}"></b><span>courses</span></div>
+  </div>
+  <h2>Final grades</h2>
+  <table>
+    <tr><th>Course</th><th>Credits</th><th>Attendance</th><th>Homework</th><th>Midterm</th><th>Final exam</th><th>Total</th><th>Grade</th><th>Points</th></tr>
+    <tr th:each="r : ${results}">
+      <td><a th:href="@{/courses/{id}(id=${r.course.id})}" th:text="${r.course.title}"></a></td>
+      <td th:text="${r.course.credits}"></td>
+      <td><span th:replace="~{fragments :: pct(${r.attendance})}"></span></td>
+      <td><span th:replace="~{fragments :: pct(${r.assignments})}"></span></td>
+      <td><span th:replace="~{fragments :: pct(${r.midterm})}"></span></td>
+      <td><span th:replace="~{fragments :: pct(${r.finalExam})}"></span></td>
+      <td><b><span th:replace="~{fragments :: pct(${r.total})}"></span></b>
+        <span class="badge warn" th:if="${r.total != null and !r.complete}">so far</span></td>
+      <td><b th:text="${r.letter != null} ? ${r.letter} : '-'"></b></td>
+      <td><span th:replace="~{fragments :: gpa(${r.points})}"></span></td>
+    </tr>
+  </table>
+  <p class="muted">Final grade = attendance, homework, midterm and final exam combined with the weights set for each course. "So far" means some parts are not graded yet.</p>
+
+  <h2>Details</h2>
+  <div class="card" th:each="entry : ${byCourse}">
+    <h3 th:text="${entry.key.title}"></h3>
+    <table>
+      <tr><th>Work</th><th>Type</th><th>Due</th><th>Status</th><th>Grade</th></tr>
+      <tr th:each="v : ${entry.value}">
+        <td th:text="${v.assignment.title}"></td>
+        <td th:text="${v.assignment.kind == 'HOMEWORK'} ? 'Homework' : (${v.assignment.kind == 'MIDTERM'} ? 'Midterm' : 'Final exam')"></td>
+        <td th:text="${#temporals.format(v.assignment.dueDate,'dd MMM yyyy')}"></td>
+        <td th:text="${v.submission == null} ? 'Not submitted' : (${v.submission.grade == null} ? 'Waiting for grade' : 'Graded')"></td>
+        <td th:text="${v.submission != null and v.submission.grade != null} ? ${v.submission.grade} + ' / ' + ${v.assignment.maxGrade} : '-'"></td>
+      </tr>
+    </table>
+    <p class="empty" th:if="${entry.value.isEmpty()}">No assignments.</p>
+  </div>
+  <p class="empty" th:if="${byCourse.isEmpty()}">You are not enrolled in any course yet.</p>
+</main>
+</body>
+</html>

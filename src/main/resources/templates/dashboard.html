@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Dashboard')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('home')}"></header>
+<main class="page">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1>Dashboard</h1>
+  <p th:if="${gpa != null}">Current GPA: <b><span th:replace="~{fragments :: gpa(${gpa})}"></span></b> <a th:href="@{/grades}">See grades</a></p>
+  <h2 style="margin-top:0">My courses</h2>
+  <div class="grid" th:if="${!courses.isEmpty()}">
+    <th:block th:each="c : ${courses}"><a th:replace="~{fragments :: card(${c}, @{/courses/{id}(id=${c.id})})}"></a></th:block>
+  </div>
+  <p class="empty" th:if="${courses.isEmpty()}">You are not enrolled yet. <a th:href="@{/catalog}">Browse all courses</a> and send a request.</p>
+
+  <h2>Timeline</h2>
+  <div class="card">
+    <div class="row" th:each="v : ${timeline}">
+      <div>
+        <a th:href="@{/courses/{id}(id=${v.assignment.course.id})}"><b th:text="${v.assignment.title}"></b></a>
+        <span class="badge bad" th:if="${v.assignment.dueDate.isBefore(now)}">Overdue</span>
+        <div class="meta"><span th:text="${v.assignment.course.code}"></span>, due <span th:text="${#temporals.format(v.assignment.dueDate,'dd MMM yyyy, HH:mm')}"></span></div>
+      </div>
+      <a class="btn ghost sm" th:href="@{/courses/{id}(id=${v.assignment.course.id})}">Add submission</a>
+    </div>
+    <p class="empty" th:if="${timeline.isEmpty()}">Nothing is waiting for you.</p>
+  </div>
+
+  <h2>Announcements</h2>
+  <div class="card">
+    <div class="row" th:each="a : ${announcements}">
+      <div>
+        <b th:text="${a.title}"></b>
+        <span class="badge blue" th:if="${a.course != null}" th:text="${a.course.code}"></span>
+        <div th:text="${a.body}"></div>
+        <div class="meta" th:text="${#temporals.format(a.createdAt,'dd MMM yyyy')}"></div>
+      </div>
+    </div>
+    <p class="empty" th:if="${announcements.isEmpty()}">No announcements yet.</p>
+  </div>
+</main>
+</body>
+</html>

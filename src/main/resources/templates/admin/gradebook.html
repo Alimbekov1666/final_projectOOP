@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Gradebook')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('courses')}"></header>
+<main class="page" style="max-width:1180px">
+  <p><a th:href="@{/admin/courses/{id}(id=${course.id})}" th:text="${course.title}"></a></p>
+  <h1>Gradebook</h1>
+  <p class="muted">Weights: attendance <b th:text="${course.weightAttendance}"></b>%, homework <b th:text="${course.weightAssignments}"></b>%,
+    midterm <b th:text="${course.weightMidterm}"></b>%, final exam <b th:text="${course.weightFinal}"></b>%. Credits: <b th:text="${course.credits}"></b>.
+    Missing components are skipped until they have grades. <a th:href="@{/admin/courses/{id}/edit(id=${course.id})}">Change weights</a></p>
+  <table>
+    <tr><th>Student</th><th>Group</th><th>Attendance</th><th>Homework</th><th>Midterm</th><th>Final exam</th><th>Total</th><th>Grade</th><th>GPA</th></tr>
+    <tr th:each="r : ${rows}">
+      <td th:text="${r.student.fullName}"></td>
+      <td th:text="${r.student.studyGroup.name}"></td>
+      <td><span th:replace="~{fragments :: pct(${r.result.attendance})}"></span></td>
+      <td><span th:replace="~{fragments :: pct(${r.result.assignments})}"></span></td>
+      <td><span th:replace="~{fragments :: pct(${r.result.midterm})}"></span></td>
+      <td><span th:replace="~{fragments :: pct(${r.result.finalExam})}"></span></td>
+      <td><b><span th:replace="~{fragments :: pct(${r.result.total})}"></span></b>
+        <span class="badge warn" th:if="${r.result.total != null and !r.result.complete}">so far</span></td>
+      <td><b th:text="${r.result.letter != null} ? ${r.result.letter} : '-'"></b></td>
+      <td><span th:replace="~{fragments :: gpa(${r.gpa})}"></span></td>
+    </tr>
+  </table>
+  <p class="empty" th:if="${rows.isEmpty()}">No accepted students in this course yet.</p>
+</main>
+</body>
+</html>

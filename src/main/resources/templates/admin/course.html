@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head(${course.code})}"></head>
+<body>
+<header th:replace="~{fragments :: nav('courses')}"></header>
+<main class="page">
+  <div th:replace="~{fragments :: flash}"></div>
+  <div class="course-head" th:style="'background-color:' + ${course.color}">
+    <h1 th:text="${course.title}"></h1>
+    <p th:text="${course.department}"></p>
+  </div>
+  <p th:text="${course.description}"></p>
+  <p>
+    <a class="btn ghost sm" th:href="@{/admin/courses/{id}/edit(id=${course.id})}">Edit course</a>
+    <form class="inline" method="post" th:action="@{/admin/courses/{id}/delete(id=${course.id})}"
+          onsubmit="return confirm('Delete this course with all its enrollments, assignments and grades?')">
+      <button class="btn danger sm" type="submit">Delete course</button></form>
+  </p>
+  <div class="subnav"><a href="#participants">Participants</a><a href="#assignments">Assignments</a><a href="#news">Announcements</a><a th:href="@{/admin/courses/{id}/attendance(id=${course.id})}">Attendance</a><a th:href="@{/admin/courses/{id}/gradebook(id=${course.id})}">Gradebook</a></div>
+
+  <h2 id="participants">Participants</h2>
+  <div class="card tint">
+    <form class="inline-form" method="post" th:action="@{/admin/courses/{id}/add-student(id=${course.id})}">
+      <div><label for="sid">Add a student</label>
+        <select id="sid" name="studentId" required>
+          <option th:each="s : ${students}" th:value="${s.id}" th:text="${s.studyGroup.name} + ' - ' + ${s.fullName} + ' (' + ${s.username} + ')'"></option>
+        </select></div>
+      <button class="btn" type="submit">Add</button>
+    </form>
+    <form class="inline-form" style="margin-top:12px" method="post" th:action="@{/admin/courses/{id}/add-group(id=${course.id})}">
+      <div><label for="gid">Add a whole group</label>
+        <select id="gid" name="groupId" required><option th:each="g : ${groups}" th:value="${g.id}" th:text="${g.name}"></option></select></div>
+      <button class="btn" type="submit">Add group</button>
+    </form>
+  </div>
+  <table>
+    <tr><th>Student</th><th>Group</th><th>Status</th><th></th></tr>
+    <tr th:each="e : ${enrollments}">
+      <td><span th:text="${e.student.fullName}"></span> <span class="muted" th:text="${e.student.username}"></span></td>
+      <td th:text="${e.student.studyGroup.name}"></td>
+      <td><span class="badge" th:classappend="${e.status == 'ACCEPTED'} ? 'ok' : (${e.status == 'PENDING'} ? 'warn' : 'bad')" th:text="${e.status.toLowerCase()}"></span></td>
+      <td>
+        <form class="inline" method="post" th:action="@{/admin/enrollments/{id}/accept(id=${e.id})}" th:if="${e.status != 'ACCEPTED'}"><button class="btn sm" type="submit">Accept</button></form>
+        <form class="inline" method="post" th:action="@{/admin/enrollments/{id}/reject(id=${e.id})}" th:if="${e.status == 'PENDING'}"><button class="btn danger sm" type="submit">Reject</button></form>
+        <form class="inline" method="post" th:action="@{/admin/enrollments/{id}/remove(id=${e.id})}" th:if="${e.status == 'ACCEPTED'}"><button class="btn danger sm" type="submit">Remove</button></form>
+      </td>
+    </tr>
+  </table>
+  <p class="empty" th:if="${enrollments.isEmpty()}">Nobody is enrolled yet. Accept requests or add students above.</p>
+
+  <h2 id="assignments">Assignments and exams</h2>
+  <div class="card tint">
+    <form method="post" th:action="@{/admin/courses/{id}/assignments(id=${course.id})}">
+      <label for="kind">Type</label>
+      <select id="kind" name="kind"><option value="HOMEWORK">Homework</option><option value="MIDTERM">Midterm exam</option><option value="FINAL">Final exam</option></select>
+      <label for="at">Title</label><input id="at" type="text" name="title" maxlength="200" required>
+      <label for="ad">Instructions</label><textarea id="ad" name="description" maxlength="3000"></textarea>
+      <div class="inline-form" style="margin-top:8px">
+        <div><label for="due">Due date</label><input id="due" type="datetime-local" name="dueDate" required></div>
+        <div><label for="mg">Maximum grade</label><input id="mg" type="number" name="maxGrade" value="100" min="1" max="100"></div>
+      </div>
+      <p><button class="btn" type="submit">Publish</button></p>
+    </form>
+  </div>
+  <div class="card" th:if="${!assignments.isEmpty()}">
+    <div class="row" th:each="a : ${assignments}">
+      <div><a th:href="@{/admin/assignments/{id}(id=${a.id})}"><b th:text="${a.title}"></b></a> <span class="badge blue" th:if="${a.kind != 'HOMEWORK'}" th:text="${a.kind == 'MIDTERM'} ? 'Midterm' : 'Final'"></span>
+        <div class="meta">Due <span th:text="${#temporals.format(a.dueDate,'dd MMM yyyy, HH:mm')}"></span>, max <span th:text="${a.maxGrade}"></span></div></div>
+      <div>
+        <a class="btn ghost sm" th:href="@{/admin/assignments/{id}(id=${a.id})}">Grade</a>
+        <form class="inline" method="post" th:action="@{/admin/assignments/{id}/delete(id=${a.id})}" onsubmit="return confirm('Delete this assignment and its grades?')"><button class="btn danger sm" type="submit">Delete</button></form>
+      </div>
+    </div>
+  </div>
+
+  <h2 id="news">Announcements</h2>
+  <div class="card tint">
+    <form method="post" th:action="@{/admin/announcements}">
+      <input type="hidden" name="courseId" th:value="${course.id}">
+      <input type="hidden" name="back" th:value="'/admin/courses/' + ${course.id} + '#news'">
+      <label for="nt">Title</label><input id="nt" type="text" name="title" maxlength="200" required>
+      <label for="nb">Message</label><textarea id="nb" name="body" maxlength="3000"></textarea>
+      <p><button class="btn" type="submit">Post announcement</button></p>
+    </form>
+  </div>
+  <div class="card" th:if="${!announcements.isEmpty()}">
+    <div class="row" th:each="a : ${announcements}">
+      <div><b th:text="${a.title}"></b><div th:text="${a.body}"></div><div class="meta" th:text="${#temporals.format(a.createdAt,'dd MMM yyyy')}"></div></div>
+      <form class="inline" method="post" th:action="@{/admin/announcements/{id}/delete(id=${a.id})}">
+        <input type="hidden" name="back" th:value="'/admin/courses/' + ${course.id} + '#news'"><button class="btn danger sm" type="submit">Delete</button></form>
+    </div>
+  </div>
+</main>
+</body>
+</html>

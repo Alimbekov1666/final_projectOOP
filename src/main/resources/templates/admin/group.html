@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head(${group.name})}"></head>
+<body>
+<header th:replace="~{fragments :: nav('groups')}"></header>
+<main class="page">
+  <div th:replace="~{fragments :: flash}"></div>
+  <p><a th:href="@{/admin/groups}">All groups</a></p>
+  <h1 th:text="'Group ' + ${group.name}"></h1>
+  <div class="card tint">
+    <form class="inline-form" method="post" th:action="@{/admin/groups/{id}/enroll(id=${group.id})}">
+      <div><label for="cid">Enroll the whole group in a course</label>
+        <select id="cid" name="courseId" required><option th:each="c : ${courses}" th:value="${c.id}" th:text="${c.title}"></option></select></div>
+      <button class="btn" type="submit">Enroll group</button>
+    </form>
+  </div>
+  <table>
+    <tr><th>#</th><th>Student ID</th><th>Full name</th></tr>
+    <tr th:each="s, it : ${students}"><td th:text="${it.count}"></td><td th:text="${s.username}"></td><td th:text="${s.fullName}"></td></tr>
+  </table>
+</main>
+</body>
+</html>

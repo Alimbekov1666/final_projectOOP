@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head th:replace="~{fragments :: head('Groups')}"></head>
+<body>
+<header th:replace="~{fragments :: nav('groups')}"></header>
+<main class="page">
+  <div th:replace="~{fragments :: flash}"></div>
+  <h1>Groups</h1>
+  <table>
+    <tr><th>Group</th><th>Students</th><th></th></tr>
+    <tr th:each="g : ${groups}">
+      <td><b th:text="${g.name}"></b></td>
+      <td th:text="${g.students.size()}"></td>
+      <td><a class="btn ghost sm" th:href="@{/admin/groups/{id}(id=${g.id})}">Open group</a></td>
+    </tr>
+  </table>
+</main>
+</body>
+</html>
