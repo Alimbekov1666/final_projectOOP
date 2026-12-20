@@ -1,4 +1,5 @@
 # Ala-Too LMS
+GitHub: https://github.com/Alimbekov1666/final_projectOOP
 
 A Moodle-style learning management system for the OOP (Java) final project.
 
